@@ -1,0 +1,14 @@
+TOWNIZ – Demo nâng cấp animation UI, SFX & game feel
+
+Cách mở: mở file index.html bằng Chrome hoặc Safari (không cần mạng, không cần server).
+Bấm "Press to start" để bật âm thanh.
+
+Demo luôn chạy bản nâng cấp: nút nảy (squash/stretch, elastic), nhà trên map nhún nhảy + nốt nhạc,
+kéo thả đồ có nhấc lên/nghiêng/rơi/bẹp, cuộn có quán tính + đàn hồi, thẻ shop xuất hiện lần lượt và hàng giữa màn nhún nhắc người chơi,
+SFX đa dạng, nhạc nền riêng từng màn, vịt chuyển cảnh với âm té nước + bloop hoạt hình.
+
+Luồng: Title -> Play -> Map (6 toà nhà bấm được -> màn Ingame chung) ; Avatar góc phải trên -> menu Phone từ phải ;
+Nút TownIZ (Title/Map) -> Index (shop) cuộn dọc, các hàng cuộn ngang.
+Trong menu Phone: ô Ngày/Đêm đổi map sang đêm (và vịt chuyển cảnh skin đêm), ô Thời tiết phát tiếng gió.
+Ingame: kéo nền để đi dọc cửa hàng, kéo thả các món đồ (giỏ, sữa, túi, trái cây, nước), nút tư thế mở khay nhân vật.
+Mở thẳng màn: index.html?scene=map | ingame | index

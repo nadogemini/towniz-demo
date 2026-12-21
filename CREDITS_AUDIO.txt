@@ -1,0 +1,11 @@
+Âm thanh dùng trong demo
+
+SFX: tổng hợp bằng WebAudio trong js/audio.js.
+Vịt chuyển cảnh: tiếng té nước SFX_-_Liquid_08_Splash.mp3 (file anh cung cấp) + thang bloop tổng hợp; lúc trồi lên: bốp + bloop tổng hợp (js/sfx_play.js).
+Tiếng nút Play: ui_menu_button_beep_24.wav (file anh cung cấp) + "health_restore" – Spring Spring, OpenGameArt (CC0), trong js/sfx_play.js.
+
+Nhạc nền (CC0 – public domain, dùng thương mại không bắt buộc ghi công):
+- Title:  "Wintery loop" – Emma_MA, OpenGameArt (CC0)
+- Map:    "Happy Clappy Loop" – OwlishMedia, OpenGameArt (CC0)
+- Shop:   "Party and Gameover loop" (happy_theme) – gilzoide, OpenGameArt (CC0)
+- Ingame: "Chill lofi inspired" – omfgdude, OpenGameArt (CC0)
