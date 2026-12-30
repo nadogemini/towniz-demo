@@ -183,7 +183,7 @@ const HASMUSIC={title:1,map:1,index:1,shop:1};
 let scur=null, pendingMusic=null, loopTimer=null;
 function fadeOut(node,t=0.7){ if(!node) return; const n=ctx.currentTime; node.g.gain.cancelScheduledValues(n); node.g.gain.setValueAtTime(node.g.gain.value,n); node.g.gain.linearRampToValueAtTime(0.0001,n+t); const src=node.src; setTimeout(()=>{ try{src.stop()}catch(e){} },t*1000+100); }
 function startMusic(name){
-  const buf=MUS[name], meta=MUSICDATA[name]; if(!buf) { pendingMusic=name; fetchMusic(name); return; }
+  const buf=MUS[name], meta=(window.MUSICDATA||{})[name]; if(!buf||!meta) { pendingMusic=name; fetchMusic(name); return; }
   const g=ctx.createGain(); g.gain.value=0.0001; g.connect(sampBus);
   const vol=meta.vol||0.6, n=ctx.currentTime;
   const play=(when,offset)=>{ const s=ctx.createBufferSource(); s.buffer=buf; s.connect(g);
