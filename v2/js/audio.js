@@ -175,8 +175,8 @@ function b64buf(s){ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0
 const MUSB=window.__MUSIC_BASE||'js/', mReq={};
 function decodeMusic(){}                                    // full-length songs: each one is fetched and decoded only when its scene needs it
 function decodeOne(k){ if(MUS[k]||mReq[k]==='dec') return; mReq[k]='dec'; ctx.decodeAudioData(b64buf(MUSICDATA[k].b64)).then(b=>{ MUS[k]=b; mReq[k]=0; if(pendingMusic===k&&curName===k){ pendingMusic=null; startMusic(k); } }).catch(e=>{ mReq[k]=0; console.warn('music',k,e); }); }
-function fetchMusic(k){ if((window.MUSICDATA||{})[k]) return decodeOne(k); if(mReq[k]) return; mReq[k]='net'; const s=document.createElement('script'); s.src=MUSB+'music_'+k+'.js'; s.onerror=()=>{ mReq[k]=0; }; document.head.appendChild(s); }
-function fetchMusicFile(k){ const s=document.createElement('script'); s.src=MUSB+'music_'+k+'.js'; document.head.appendChild(s); }
+function fetchMusic(k){ if((window.MUSICDATA||{})[k]) return decodeOne(k); if(mReq[k]) return; mReq[k]='net'; const s=document.createElement('script'); s.src=MUSB+'music_'+k+'.js?v=21'; s.onerror=()=>{ mReq[k]=0; }; document.head.appendChild(s); }
+function fetchMusicFile(k){ const s=document.createElement('script'); s.src=MUSB+'music_'+k+'.js?v=21'; document.head.appendChild(s); }
 window.__musicReady=k=>{ mReq[k]=0; if(ctx&&curName===k) decodeOne(k); };
 const HASMUSIC={title:1,map:1,index:1,shop:1};
 
