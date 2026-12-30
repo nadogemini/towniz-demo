@@ -172,12 +172,18 @@ function schedule(){ if(!cur) return; const spb=60/cur.bpm/4;
     nextT+=spb; step++; } }
 // ---------------- sample music
 function b64buf(s){ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
-function decodeMusic(){ for(const k in (window.MUSICDATA||{})){ ctx.decodeAudioData(b64buf(MUSICDATA[k].b64)).then(b=>{ MUS[k]=b; const m=MUSICDATA[k]; if(m.seamless){ const d=b.getChannelData(0); let i=0; while(i<d.length&&Math.abs(d[i])<1e-3) i++; const st=Math.max(0,i/b.sampleRate-(m.lead||0)); m.loopStart=st; m.loopEnd=Math.min(b.duration,st+m.len); } if(pendingMusic===k&&curName===k){ pendingMusic=null; startMusic(k); } }).catch(e=>console.warn('music',k,e)); } }
+const MUSB=window.__MUSIC_BASE||'js/', mReq={};
+function decodeMusic(){}                                    // full-length songs: each one is fetched and decoded only when its scene needs it
+function decodeOne(k){ if(MUS[k]||mReq[k]==='dec') return; mReq[k]='dec'; ctx.decodeAudioData(b64buf(MUSICDATA[k].b64)).then(b=>{ MUS[k]=b; mReq[k]=0; if(pendingMusic===k&&curName===k){ pendingMusic=null; startMusic(k); } }).catch(e=>{ mReq[k]=0; console.warn('music',k,e); }); }
+function fetchMusic(k){ if((window.MUSICDATA||{})[k]) return decodeOne(k); if(mReq[k]) return; mReq[k]='net'; const s=document.createElement('script'); s.src=MUSB+'music_'+k+'.js'; s.onerror=()=>{ mReq[k]=0; }; document.head.appendChild(s); }
+function fetchMusicFile(k){ const s=document.createElement('script'); s.src=MUSB+'music_'+k+'.js'; document.head.appendChild(s); }
+window.__musicReady=k=>{ mReq[k]=0; if(ctx&&curName===k) decodeOne(k); };
+const HASMUSIC={title:1,map:1,index:1,shop:1};
 
 let scur=null, pendingMusic=null, loopTimer=null;
 function fadeOut(node,t=0.7){ if(!node) return; const n=ctx.currentTime; node.g.gain.cancelScheduledValues(n); node.g.gain.setValueAtTime(node.g.gain.value,n); node.g.gain.linearRampToValueAtTime(0.0001,n+t); const src=node.src; setTimeout(()=>{ try{src.stop()}catch(e){} },t*1000+100); }
 function startMusic(name){
-  const buf=MUS[name], meta=MUSICDATA[name]; if(!buf) { pendingMusic=name; return; }
+  const buf=MUS[name], meta=MUSICDATA[name]; if(!buf) { pendingMusic=name; fetchMusic(name); return; }
   const g=ctx.createGain(); g.gain.value=0.0001; g.connect(sampBus);
   const vol=meta.vol||0.6, n=ctx.currentTime;
   const play=(when,offset)=>{ const s=ctx.createBufferSource(); s.buffer=buf; s.connect(g);
@@ -186,7 +192,7 @@ function startMusic(name){
   const src=play(n,0); g.gain.linearRampToValueAtTime(vol,n+0.9);
   scur={src,g,name};
   if(!meta.seamless){ // crossfade into a fresh copy 2s before the end
-    const xf=2.0; let startAt=n;
+    const xf=3.5; let startAt=n;
     const sched=()=>{ if(!scur||scur.name!==name||curName!==name) return; const nextAt=startAt+buf.duration-xf; const wait=(nextAt-ctx.currentTime-0.3)*1000;
       loopTimer=setTimeout(()=>{ if(!scur||scur.name!==name||curName!==name) return; const g2=ctx.createGain(); g2.gain.value=0.0001; g2.connect(sampBus); const s2=ctx.createBufferSource(); s2.buffer=buf; s2.connect(g2); s2.start(nextAt);
         g2.gain.setValueAtTime(0.0001,nextAt); g2.gain.linearRampToValueAtTime(vol,nextAt+xf); const old=scur; old.g.gain.setValueAtTime(vol,nextAt); old.g.gain.linearRampToValueAtTime(0.0001,nextAt+xf); setTimeout(()=>{try{old.src.stop()}catch(e){}},(xf+0.6)*1000+ (nextAt-ctx.currentTime)*1000);
@@ -198,7 +204,7 @@ function playMusic(name){ init(); if(curName===name) return; curName=name; clear
   const t=ctx.currentTime; musBus.gain.cancelScheduledValues(t); musBus.gain.setValueAtTime(musBus.gain.value,t); musBus.gain.linearRampToValueAtTime(0.0001,t+0.35);
   if(scur){ fadeOut(scur,0.8); scur=null; }
   setTimeout(()=>{ if(curName!==name) return; step=0; nextT=ctx.currentTime+0.05;
-    if(name&&window.MUSICDATA&&MUSICDATA[name]){ cur=null; startMusic(name); }
+    if(name&&HASMUSIC[name]){ cur=null; startMusic(name); for(const o in MUS) if(o!==name) setTimeout(()=>{ if(curName!==o) delete MUS[o]; },2500); if(name==='title') setTimeout(()=>{ if(!(window.MUSICDATA||{}).map) fetchMusicFile('map'); },4000); }
     else { cur=name?SONGS[name]:null; if(cur){ const t2=ctx.currentTime; musBus.gain.cancelScheduledValues(t2); musBus.gain.setValueAtTime(0.0001,t2); musBus.gain.linearRampToValueAtTime(0.55,t2+0.6);} } },360);
   if(!timer) timer=setInterval(schedule,40); }
 function duckMusic(amount,t,hold){ if(!ctx) return; const n=ctx.currentTime; sampBus.gain.cancelScheduledValues(n); sampBus.gain.setValueAtTime(sampBus.gain.value,n); sampBus.gain.linearRampToValueAtTime(0.55*amount,n+t); sampBus.gain.linearRampToValueAtTime(0.55,n+t+hold); }
@@ -208,7 +214,7 @@ function decode2(){ for(const k in (window.SFX2||{})) ctx.decodeAudioData(b64buf
 const V=(k,n)=>Array.from({length:n},(_,i)=>k+'_'+(i+1));
 // event -> [clips, gain, pitch jitter]
 const MAP2={ press:[V('ui_press',3),1,.03], pop:[V('ui_tap',3),1,.025], bloop:[V('ui_tap_soft',2),1,.02], back:[['ui_back'],1,.01], confirm:[['ui_confirm'],1,0], done:[['ui_done'],1,0], blocked:[['ui_blocked'],1,.02],
-  tab:[V('ui_tab',2),1,.02], tile:[V('ui_tile',2),1,.02], card:[V('ui_card',2),1,.03], tick:[['ui_tick'],1,.01], scrollTick:[['ui_scroll'],1,.05],
+  listSoft:[V('list_soft',2),1,.015], tab:[V('ui_tab',2),1,.02], tile:[V('ui_tile',2),1,.02], card:[V('ui_card',2),1,.03], tick:[['ui_tick'],1,.01], scrollTick:[['ui_scroll'],1,.05],
   panelOpen:[['panel_open'],1,0], panelClose:[['panel_close'],1,0], popupOpen:[['popup_open'],1,0], popupClose:[['popup_close'],1,0], drawerIn:[['drawer_collapse'],1,.01], drawerOut:[['drawer_expand'],1,.01],
   trashOpen:[['trash_open'],1,.02], trashClose:[['trash_close'],1,.02], trashDelete:[['trash_delete'],1,.03], modeOpen:[['mode_edit_open'],1,0], modeClose:[['mode_edit_close'],1,0],
   houseSelect:[['house_select'],1,.02], pinDrop:[['pin_drop'],1,.02], houseLift:[['house_lift'],1,.03], housePlace:[['house_place'],1,.03], slotSnap:[['slot_snap'],1,.02], thud:[['house_land'],1,.03], boing:[['hop'],1,.04],
@@ -226,6 +232,7 @@ function play2(name,a,b,c){ let e=MAP2[name], rate=1, gain=1;
   else if(name==='tick') rate=1+Math.min(a||0,10)*.028;                   // staggered reveals climb gently
   else if((name==='lift'||name==='thud')&&a) rate=1+(a-1)*.35;
   else if(name==='placeWood'&&a) rate=a;
+  if(name==='listSoft'){ const n=ctx.currentTime, d=n-(play2._ls||-9); play2._ls=n; play2._lg=d<1.2?Math.max(.45,(play2._lg||1)*.8):1; gain=play2._lg; } // fast browsing gets quieter, not busier
   if(e===null) return true; if(!e) return false;
   let k=e[0][(Math.random()*e[0].length)|0]; if(e[0].length>1&&k===last2[name]) k=e[0][(e[0].indexOf(k)+1)%e[0].length]; last2[name]=k;
   const buf=B2[k]; if(!buf) return false; const s=ctx.createBufferSource(); s.buffer=buf; s.playbackRate.value=rate*(1+R(-e[2],e[2])); const gn=g(e[1]*gain*1.35); s.connect(gn); gn.connect(sfxBus); s.start(); return true; }
