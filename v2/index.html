@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Towniz – UI Animation & SFX Demo v2</title>
+<meta name="claude:search" content="Playable demo of a cartoon town-building kids game with a Christmas title screen, an island city map, a slide-out phone menu, a grocery store scene and a scrolling shop. Players tap bouncing buttons and houses, drag groceries and scroll shop rows while synthesized sound effects play. Buttons squash and stretch with bouncy, varied sound effects and per-scene music.">
+<style>
+html,body{margin:0;height:100%;background:#62c9fd;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;touch-action:none}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#4fc0fb,#a6e3ff);font:700 28px "Trebuchet MS",Arial,sans-serif;color:#fff;text-shadow:0 3px 0 #2a8fd0;z-index:5;cursor:pointer}
+#bar{width:min(60vw,520px);height:22px;border-radius:12px;background:rgba(255,255,255,.35);margin-top:18px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+#fill{height:100%;width:0;background:#ff4f8b;border-radius:12px;transition:width .15s}
+#tap{display:none;margin-top:26px;font-size:34px;animation:pulse 1.1s ease-in-out infinite}
+#hint{margin-top:14px;font-size:17px;font-weight:600;opacity:.9;text-align:center;max-width:80vw}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="boot"><div id="bar"><div id="fill"></div></div><div id="tap">Press to start</div></div>
+<script src="js/data.js"></script>
+<script src="js/data_v2.js"></script>
+<script src="js/spinedata.js"></script>
+<script src="js/spine.js"></script>
+<script src="js/music_title.js"></script>
+<script src="js/music_map.js"></script>
+<script src="js/music_index.js"></script>
+<script src="js/music_shop.js"></script>
+<script src="js/sfx_play.js"></script>
+<script src="js/sfx_v2.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/scenes_v2.js"></script>
+<script>
+(async function(){
+  initParticles(); decodeMasks();
+  const list=Object.keys(ASSETS).map(k=>[k,ASSETS[k].src]); list.push(['__title',SPINE_DATA.title.img],['__duck',SPINE_DATA.duck.img]);
+  const fill=document.getElementById('fill');
+  await loadImages(list,p=>fill.style.width=(p*100).toFixed(0)+'%');
+  for(const k in ASSETS) if(!G.imgs[k]) console.warn('missing',k);
+  // refresh sprite masks/imgs bindings happen at construction time
+  const boot=document.getElementById('boot'); document.getElementById('tap').style.display='block';
+  const start=()=>{ boot.removeEventListener('pointerdown',start); Sound.init(); Sound.resume(); boot.style.transition='opacity .35s'; boot.style.opacity='0'; setTimeout(()=>boot.remove(),400);
+    const q=new URLSearchParams(location.search); const sc=q.get('scene');
+    G.scene=sc==='map'?new MapScene():sc==='ingame'?new IngameScene():sc==='index'?new IndexScene():sc==='edit'?new MapEditScene():sc==='character'?new CharacterScene():sc==='builder'?new BuilderScene():new TitleScene(); G.scene.enter(); if(sc) G.scene.afterIn&&G.scene.afterIn(); };
+  boot.addEventListener('pointerdown',start);
+  window.__start=start; document.title='done';
+  requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

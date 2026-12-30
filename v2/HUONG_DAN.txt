@@ -1,0 +1,10 @@
+TOWNIZ UI ANIMATION & SFX DEMO - V2
+Mở index.html bằng Chrome hoặc Safari, bấm "Press to start". Bảng âm thanh: sounds.html (nghe so sánh mới / cũ).
+
+MỚI SO VỚI V1
+- Nút búa trên map -> Edit mode: chạm nhà để chọn (ghim xanh = vào xây trong nhà, thùng rác = xoá), kéo nhà để đổi lô, thả lên nhà khác để đổi chỗ, X để thoát.
+- Ghim xanh -> Builder trong nhà: kéo đồ từ bảng ra phòng hoặc chạm để đặt nhanh, kéo đồ vào thùng rác để xoá, sơn tường, đổi sàn, mũi tên để thu bảng, dấu tích để xong.
+- Nút nhân vật trên map -> Menu nhân vật: đổi nhân vật, tab thú cưng, thẻ mua x10 slot (mua giả lập).
+- SFX làm lại toàn bộ (76 clip), file gốc trong sfx_v2_wav/.
+
+Mở thẳng một màn: index.html?scene=map | edit | builder | character | ingame | index
