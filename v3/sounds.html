@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Towniz SFX v3 guide</title><style>
+:root{--ink:#17263a;--mut:#5b6b7f;--line:#dbe3ec;--bg:#f5f8fb;--new:#1267d6;--old:#7a8797}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:36px 20px 80px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;margin:44px 0 4px}p{margin:0 0 14px;max-width:68ch;color:var(--mut)}a{color:var(--new)}
+.r{display:grid;grid-template-columns:1.1fr 1.7fr auto;gap:6px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.r b{font-weight:650}.r span{color:var(--mut);font-size:15px}.r code{display:block;font:13px ui-monospace,Menlo,monospace;color:var(--mut)}
+.r em{display:block;font-style:normal;font-size:14px;color:var(--ink);margin-top:4px}.r em i{font-style:normal;color:var(--old)}
+.b{display:flex;gap:8px;justify-content:flex-end}.w{grid-template-columns:1fr}.w .b{flex-wrap:wrap;justify-content:flex-start}
+button{font:600 14px system-ui,sans-serif;min-width:78px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--new);background:var(--new);color:#fff;cursor:pointer}button.o{background:none;border-color:#b6c1cd;color:var(--ink)}button.on{background:#0c3f86}button:active{transform:translateY(1px)}button:focus-visible{outline:3px solid #8fc0ff;outline-offset:2px}
+label{display:inline-flex;gap:10px;align-items:center;color:var(--mut);font-size:15px}input{accent-color:var(--new);width:180px;height:32px}
+@media(max-width:640px){.r{grid-template-columns:1fr auto}.r>span{grid-column:1;grid-row:2}.r>.b{grid-row:1/3;grid-column:2}.w{grid-template-columns:1fr}.w>.b{grid-row:auto;grid-column:1}}
+</style></head><body><main><h1>Towniz SFX v3: which sound goes where</h1><p>Press Play several times: frequent sounds have three to six recordings and never use the same one twice in a row. The name in grey is the event name used in the demo and in the WAV files.</p><p>Every area has its own material: menus are wood and felt, the map is toy blocks and earth, coins are glassy metal, the character creator is fabric and soft bells, the builder uses the real materials.</p><p><a href="index.html">Open the playable demo</a></p><p><label>Volume <input id="v" type="range" min="0" max="100" value="100"></label></p><div id="l"></div></main>
+<script src="js/v3sfxdata.js?v=301"></script><script src="js/v3sfx.js?v=301"></script><script>
+const seq=(n,t,f)=>{ for(let i=0;i<n;i++) setTimeout(()=>f(i),i*t); }, S=(n,o)=>V3SFX.play(n,o), MT='wood metal glass ceramic plastic soft paper fruit food bag'.split(' ');
+// [title, when, event name, opts | function, now in the game, proposed]   ·   many buttons: [title, when, event, [[label,opts],...]]
+const D=[["Buttons and navigation","Rounded wood and felt with a short airy tail. Soft things sound soft, important things get two notes.",[
+["Finger down","Every button, card and house, on touch","ui.press",{}],
+["Default button","Round and icon buttons","ui.tap",{},"869 of 1340 buttons share one 0.08 s click.","Five wooden taps with small pitch and level changes."],
+["Main button","The yellow and green buttons","ui.primary",{},"","Wood plus two felt notes, clearly more important than a tap."],
+["Back","Back arrow, leaving a menu","ui.back",{},"","Two notes going down."],
+["Close","Red X","ui.close",{}],["Tab","Category and page tabs","ui.tab",{}],
+["Tile, tapped once","Tiles, colors and cards in lists","ui.tile",{}],
+["Tile, tapped many times","Fast browsing climbs a little, then relaxes again","ui.tile",()=>seq(8,190,()=>S('ui.tile')),"None of the 827 sound settings changes its pitch.","A gentle little phrase instead of a rattle."],
+["Switch on","Settings, likes","ui.toggle.on",{}],["Switch off","Settings, likes","ui.toggle.off",{}],["Not possible","Plot is taken, button is disabled","ui.blocked",{}],
+["Undo","Toy blocks jump back","undo",{},"Silent.","A short backwards swoosh ending in a tap."],["Redo","Same sound, higher","undo",{redo:true}]]],
+["Open and close","Opening rises and lands with a latch. Closing uses the same material on the way down, shorter and quieter.",[
+["Panel opens","Phone quick menu, builder list, house picker","panel.open",{},"","A pair: rise and latch, fall and shut."],["Panel closes","Same panels","panel.close",{}],["Small bar slides in","Buy bar in the character creator","panel.open",{small:true}],["Popup opens","Questions, shop offers","popup.open",{}],["Popup closes","","popup.close",{}],
+["List appears","Items arrive in a wave, almost silent","list.wave",{n:12}],["List flick","Fast scrolling, follows the speed","list.fling",{v:.9}],
+["Phone opens","","phone.open",{}],["Phone closes","","phone.close",{}],
+["Map edit opens","Hammer button on the map","mode.edit.open",{},"Silent.","Two hammer knocks and a small rising chord."],["Map edit closes","Red X in edit mode","mode.edit.close",{},"Silent.","The chord walks back down."],
+["Builder opens","Hammer button in the own house","mode.build.open",{},"Silent.","Tape measure, toolbox latch, three notes up."],["Builder closes","Green check","mode.build.close",{},"Silent.","Tape runs back in, box shuts."]]],
+["Coins and shop","Glassy metal on wood. A coin stream climbs a scale and the last coin resolves it.",[
+["Coins fly to the counter","Free coins: burst, stream, landing","coin.burst → coin.tick → coin.land",()=>{ S('coin.burst',{n:14}); for(let i=1;i<=14;i++) setTimeout(()=>S('coin.tick',{i,n:14}),760+i*34); setTimeout(()=>S('coin.land'),760+14*34); },"Coins appear in the middle of the screen and the number jumps.","Each coin that lands is one step up, the last one closes the phrase."],
+["Bought","Shop, item in the creator","buy.ok",{}],["Not enough coins","A friendly question, not an error","buy.need",{}]]],
+["Map and sky","Toy-town wood blocks and small earth thuds.",[
+["Houses","Each house on an island has its own note","map.house",[1,2,3,4,5,6,7,8].map(i=>[i,{i:i-1}])],
+["Swipe to another island","","map.swipe",{}],["Island arrives","","map.island.land",{}],["Pin lands","Free plots in edit mode","map.pin.drop",{}],["Pin tapped","","map.pin",{}],["Pick a house up","","map.lift",{}],["Over a plot","Very quiet","map.hover",{}],["Put a house down","","map.drop",{}],["Remove a house","","map.delete",{}],["Next house in the picker","","map.swap",{d:1}],["Change house color","","map.skin",{}],["Car","Tap a car","map.car",[1,2,3,4].map(i=>[i,{k:i-1}])],
+["Build a house","The whole building sequence","map.build.dig → pop → tada",()=>{ V3SFX.build('build_low_1',{speed:2.375}); setTimeout(()=>S('map.build.pop'),2050); setTimeout(()=>S('map.build.tada'),2220); },"","Every knock lands with a brick, pole or plank of the real animation, then a pop and warm plucked strings."],
+["Night","Phone, day and night tile","sky.night",{}],["Day","","sky.day",{}],["Tap the sun","","sky.sun",{}],["Tap the moon","","sky.moon",{}],["Weather","Phone, weather tile","weather",[['Sunny',{},'weather.sunny'],['Rainy',{},'weather.rainy'],['Snowy',{},'weather.snowy']]]]],
+["Going in and out","",[
+["Play button","Approved beep and harp, unchanged","title.play",{}],
+["Enter a house","","door.enter",{}],["Leave a house","","door.leave",{}],
+["Duck comes up","Approved splash and bloop ladder","duck.up",{},"About 3 seconds of waiting.","The splash starts with the tap, the whole change takes about 1.3 s."],["Duck dives, new place appears","","duck.down",{}],["Tap the duck","","duck.quack",{}]]],
+["Things in the store and the house","Every material has its own pick-up and landing. In the game, rooms are about 16 dB quieter than the map; here both play at the same level.",[
+["Pick up","","item.pick",MT.map(m=>[m,{mat:m}])],["Put down","","item.place",MT.map(m=>[m,{mat:m}])],
+["Drop","Falls to the floor","item.drop",{}],["Snaps in place","","item.snap",{}],["Eat","","eat",{}],["Drink","","drink",{}],["Kitchen scale","","scale.beep",{}],["Scanned at the till","Same beep, a little higher","scale.beep",{hi:true}],["Cash register opens","","register",{open:true}],["Cash register closes","","register",{open:false}],
+["Popcorn machine","Runs, pops land in the cup, cup is full","popcorn",()=>{ S('popcorn',{on:true}); for(let i=1;i<=10;i++) setTimeout(()=>S('popcorn',{one:true,i}),420+i*200); setTimeout(()=>S('popcorn',{done:true}),2900); }],
+["Chop fruit","Three cuts on the board","house.chop",()=>seq(3,115,i=>S('house.chop',{i}))],["Hen on the wall","","house.cluck",{}],["Fill a cup","","house.pour",{}],["Push the trolley","Wheels follow the speed","house.roll",()=>seq(16,90,i=>S('house.roll',{v:.2+.8*Math.sin(Math.PI*i/16)}))],["Bin opens","","bin.open",{}],["Bin eats","","bin.eat",{}],["Bin closes","","bin.close",{}]]],
+["Dolls","Short breathy blips, one gesture per mood. No words.",[
+["Pick up","","doll.pick",{}],["Put down","","doll.place",{}],["Appears","","doll.appear",{}],
+["Moods","Emotion bar and reactions","emo","talk happy laugh sad angry surprise love sleepy think idea cold hot dizzy smug wave tongue dance yum yuck".split(' ').map(m=>[m,{mood:m}])]]],
+["Own-house builder","Real materials: wood, fabric, tape, paint roller.",[
+["Pick furniture up","","furn.pick",{}],["Put furniture down","","furn.place",MT.slice(0,6).map(m=>[m,{mat:m}])],["Turn","","furn.rotate",{}],["Change color","","furn.color",{}],["Paint a wall","","paint.wall",{}],["Lay a floor","","paint.floor",{}],["Hang wallpaper","","paint.paper",{}],
+["Tap furniture","Things in the room answer","furn",['lamp.on','lamp.off','knock','boing','squeak','clock','glass','rustle','bubbles','fridge','swing','oven','sweep','sip','radio'].map(k=>[k.replace('.',' '),{},'furn.'+k]).concat([['piano',()=>seq(3,170,i=>S('furn.piano',{i}))]])]]],
+["Character creator","Fabric, zips and soft bells.",[
+["Put on","","cc.equip",'hair cloth shoes hat acc face'.split(' ').map(k=>[k,{kind:k}])],["Take off","","cc.unequip",{}],["Color","","cc.color",{}],["Tab","","cc.tab",{}],["Slot","","cc.slot",{}],
+["Random look","Lever, smoke, new look","cc.lever → cc.smoke → cc.reveal",()=>{ S('cc.lever'); S('cc.smoke'); setTimeout(()=>S('cc.reveal'),550); }],
+["Save","Two steps up, photo flash on the third, picture snaps into its slot","cc.save → cc.photo → cc.slot",()=>{ S('cc.save'); setTimeout(()=>S('cc.photo'),720); setTimeout(()=>S('cc.slot',{snap:true}),1600); },"No celebration at all.","A real reward moment, 1.6 s, music steps back for it."]]],
+["Ambience","Very quiet beds. Two copies run at different speeds, so no pattern repeats. Press again to stop.",[
+["Places","The demo picks these by place, night and weather","amb",[['Map, day','amb.map'],['Map, night','amb.night'],['Rain','amb.rain'],['Wind, snow','amb.wind'],['Store','amb.store'],['Room','amb.room']].map(([a,n])=>[a,b=>{ const on=!b.classList.contains('on'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); S(n,{on}); },n])]]]];
+const L=document.getElementById('l'), E=(t,x,c)=>{ const e=document.createElement(t); if(x) e.textContent=x; if(c) e.className=c; return e; };
+const go=(n,o,b)=>V3SFX.ready.then(()=>typeof o==='function'?o(b):S(n,o)); window.PLAYED=[];
+for(const [t,d,rows] of D){ L.append(E('h2',t)); if(d) L.append(E('p',d)); for(const [a,when,n,o,old,neu] of rows){ const many=Array.isArray(o), r=E('div','','r'+(many?' w':'')), h=E('div'), s=E('span',when); h.append(E('b',a),E('code',n)); if(old||neu){ if(old){ const m=E('em'); m.append(E('i','Now in the game: '),old); s.append(m); } const q=E('em'); q.append(E('i','Proposed: '),neu); s.append(q); }
+  const w=E('div','','b'); for(const [lb,op,nm] of many?o:[['Play',o]]){ const b=E('button',String(lb),many?'o':''); b.setAttribute('aria-label','Play '+a+(many?' '+lb:'')); b.onclick=()=>go(nm||n,op,b); w.append(b); } r.append(h,s,w); L.append(r); } }
+document.getElementById('v').oninput=e=>V3SFX.setSfx(e.target.value/100);
+</script></body></html>

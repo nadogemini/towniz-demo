@@ -1,0 +1,6 @@
+SFX v2: tự tổng hợp, không dùng thư viện ngoài.
+Duck in: có dùng SFX_-_Liquid_08_Splash.mp3 (file anh cung cấp).
+Nút Play: ui_menu_button_beep_24.wav (file anh cung cấp) + "health_restore" - Spring Spring, OpenGameArt (CC0).
+Nhạc nền (CC0, OpenGameArt, HoliznaCC0): Title "Puppy Love"; Map, edit mode, nhân vật "Clouds"; Shop "New Shoes"; Trong nhà và builder "Letting Go Of The Past".
+
+V3: bộ SFX trong js/v3sfxdata.js tự tổng hợp, giữ lại tiếng splash của vịt và tiếng Play đã chốt ở các bản trước.

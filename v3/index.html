@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Towniz – UI Animation & SFX Demo v3</title>
+<style>
+html,body{margin:0;height:100%;background:#62c9fd;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;touch-action:none}
+#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#4fc0fb,#a6e3ff);font:700 28px "Trebuchet MS",Arial,sans-serif;color:#fff;text-shadow:0 3px 0 #2a8fd0;z-index:5;cursor:pointer}
+#bar{width:min(60vw,520px);height:22px;border-radius:12px;background:rgba(255,255,255,.35);margin-top:18px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+#fill{height:100%;width:0;background:#ff4f8b;border-radius:12px;transition:width .15s}
+#tap{display:none;margin-top:26px;font-size:34px;animation:pulse 1.1s ease-in-out infinite}
+#hint{margin-top:14px;font-size:17px;font-weight:600;opacity:.9;text-align:center;max-width:80vw}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="boot"><div id="bar"><div id="fill"></div></div><div id="tap">Press to start</div></div>
+<script>window.V3VER="301";</script>
+<script src="js/data.js?v=301"></script>
+<script src="js/data_v2.js?v=301"></script>
+<script src="js/spinedata.js?v=301"></script>
+<script src="js/spine.js?v=301"></script>
+<script src="js/audio.js?v=301"></script>
+<script src="js/engine.js?v=301"></script>
+<script src="js/scenes.js?v=301"></script>
+<script src="js/scenes_v2.js?v=301"></script>
+<script src="js/v3font.js?v=301"></script>
+<script src="js/v3core.js?v=301"></script>
+<script src="js/v3sfxdata.js?v=301"></script>
+<script src="js/v3sfx.js?v=301"></script>
+<script src="js/char.js?v=301"></script>
+<script src="js/s_flow.js?v=301"></script>
+<script src="js/s_map.js?v=301"></script>
+<script src="js/s_index.js?v=301"></script>
+<script src="js/s_shop.js?v=301"></script>
+<script src="js/s_creator.js?v=301"></script>
+<script src="js/s_house.js?v=301"></script>
+<script src="js/s_room.js?v=301"></script>
+<script src="js/v3boot.js?v=301"></script>
+</body></html>

@@ -1,0 +1,13 @@
+TOWNIZ UI ANIMATION & SFX DEMO - V3
+Mở index.html bằng Chrome hoặc Safari, bấm "Press to start". Bảng âm thanh: sounds.html.
+
+MÀN CHƠI
+- Title -> Play: chuyển cảnh vịt khoảng 1,2 giây, chạm được vào vịt.
+- Map: vuốt 3 đảo; chạm nhà hoặc chung cư để vào; siêu thị có màn chơi riêng; cửa hàng khác, công viên, trường học và phòng khám chưa có trong demo.
+- Búa trên map: chọn, đổi kiểu, dời, xóa nhà, hoàn tác. Dấu cộng: tìm nhà (Index) hoặc tự xây.
+- Nút nhân vật: tạo nhân vật, thử đồ khóa trước khi mua, cần gạt đổi ngẫu nhiên, lưu.
+- Nút shop: nhận xu miễn phí, mua đồ bằng xu trong demo (không có thanh toán thật).
+- Ảnh "You": điện thoại (ngày/đêm, thời tiết, cài đặt).
+- Trong nhà: búa để trang trí (kéo đồ, đổi màu, sơn, thùng rác, hoàn tác).
+
+Mở thẳng một màn: index.html?scene=map | index | shop | creator | house | room   (thêm &night=1 hoặc &coins=500)
