@@ -54,11 +54,22 @@ class Spring{ constructor(v=0,k=420,d=22){ this.v=v; this.to=v; this.vel=0; this
 const FEEL={ primary:{p:[.9,.8],kick:5.2,k:430,d:15}, icon:{p:[.86,.8],kick:5.6,k:460,d:15}, tile:{p:[.93,.9],kick:3.4,k:480,d:18}, card:{p:[.965,.95],kick:1.9,k:420,d:19}, tab:{p:[.9,.84],kick:4.6,k:480,d:17}, soft:{p:[.96,.94],kick:2.2,k:420,d:20} };
 class Btn extends Node{ constructor(o){ super(o); this.touch=true; this.feel=this.feel||'icon'; this.face=this.face||null; if(this.face){ this.add(this.face); if(!this.w){ this.w=this.face.w; this.h=this.face.h; } } const f=FEEL[this.feel]; this._x=new Spring(1,f.k,f.d); this._y=new Spring(1,f.k*1.12,f.d); if(this.hitPad===0) this.hitPad=14; }
   get target(){ return this.squash||this; }
-  down(){ const f=FEEL[this.feel]; this._x.to=f.p[0]; this._y.to=f.p[1]; this._x.k=1400; this._y.k=1400; this._x.d=this._y.d=70; this.held=true; sfx(this.sfxPress||'ui.press',{soft:this.feel==='card'||this.feel==='soft'}); }
-  up(fire){ const f=FEEL[this.feel]; this.held=false; this._x.to=this._y.to=1; this._x.k=f.k; this._y.k=f.k*1.12; this._x.d=this._y.d=f.d; if(fire){ this._x.kick(f.kick); this._y.kick(f.kick*1.35); if(this.disabled){ this.deny(); return; } if(this.sfx!==null) sfx(this.sfx||(this.feel==='primary'?'ui.primary':this.feel==='tab'?'ui.tab':this.feel==='tile'||this.feel==='card'?'ui.tile':'ui.tap'),this.sfxOpt); this.onTap&&this.onTap(this); } }
+  down(){ const f=FEEL[this.feel]; this._x.to=this._y.to=1; this.held=true; v2press(this); sfx(this.sfxPress||'ui.press',{soft:this.feel==='card'||this.feel==='soft'}); }
+  up(fire){ const f=FEEL[this.feel]; this.held=false; this._x.to=this._y.to=1; this._x.k=f.k; this._y.k=f.k*1.12; this._x.d=this._y.d=f.d; if(!fire||this.disabled) v2unpress(this); if(fire){ if(this.disabled){ this.deny(); return; } v2release(this); if(this.sfx!==null) sfx(this.sfx||(this.feel==='primary'?'ui.primary':this.feel==='tab'?'ui.tab':this.feel==='tile'||this.feel==='card'?'ui.tile':'ui.tap'),this.sfxOpt); this.onTap&&this.onTap(this); } }
   deny(){ sfx('ui.blocked'); this._shake=.32; }
-  tick(dt){ this._kx=this._x.step(dt); this._ky=this._y.step(dt); if(this._shake>0) this._shake-=dt; super.tick(dt); }
+  tick(dt){ const z=PZ(this); this._kx=this._x.step(dt)*z.x; this._ky=this._y.step(dt)*z.y; if(this._shake>0) this._shake-=dt; super.tick(dt); }
   draw(c){ if(!this.vis||this.a<=.003) return; const kx=this._kx??1, ky=this._ky??1, sx=this.sx, sy=this.sy, x=this.x; this.sx*=kx; this.sy*=ky; if(this._shake>0) this.x+=Math.sin(this._shake*52)*14*this._shake/.32; super.draw(c); this.sx=sx; this.sy=sy; this.x=x; } }
+// ---- v2 motion, approved: press squashes, release shoots over ~30 % , dips, then settles elastically (0.8 s). Small things bounce more than big ones.
+const JUICE={ primary:1, icon:1, soft:.9, card:.9, tile:.55, tab:.68 };
+const bamp=b=>clamp(1-(Math.max(b.w||180,b.h||180)-180)/900,.35,1)*(b.juice??JUICE[b.feel]??1);
+const PZ=b=>b.pz=b.pz||{x:1,y:1};
+function v2press(b){ const p=PZ(b), a=Math.max(.45,bamp(b)); b.pzn=(b.pzn||0)+1; kill(p); tween(p,{x:1-.12*a,y:1-.24*a},.09,'quadOut'); }
+function v2unpress(b){ const p=PZ(b); b.pzn=(b.pzn||0)+1; kill(p); tween(p,{x:1,y:1},.3,'backOut'); }
+async function v2release(b,k=1){ const p=PZ(b), a=bamp(b)*k, n=b.pzn=(b.pzn||0)+1; kill(p); await tween(p,{x:1+.3*a,y:1+.36*a},.11,'quadOut'); if(b.pzn!==n) return; await tween(p,{x:1-.07*a,y:1-.1*a},.09,'quadIn'); if(b.pzn===n) tween(p,{x:1,y:1},.6,'elasticSoft'); }
+// v2 pop-in: from 20 % to full with overshoot, one after the other. Used for HUD buttons, phone tiles, popup buttons.
+function popIn3(nodes,o={}){ nodes.forEach((n,i)=>{ if(!n) return; kill(n); const x=n._px=n._px??(n.sx||1), y=n._py=n._py??(n.sy||1), t=(o.delay||0)+i*(o.step??.055); n.vis=true; n.a=0; n.sx=x*.2; n.sy=y*.2; tween(n,{a:1},.07,'linear',t); tween(n,{sx:x,sy:y},o.t||.48,'backOut',t); }); }
+// a side panel that overshoots stretches from the screen edge, so no gap opens behind it
+function edgeStretch(c,over,w){ if(over>0){ c.translate(W,0); c.scale((w+over)/w,1); c.translate(-W,0); } }
 const imgBtn=(key,o)=>new Btn(Object.assign({face:new Img(key,{w:o&&o.iw,h:o&&o.ih})},o));
 // ---------------------------------------------------------------- scroll area: finger-locked, inertia, rubber band, soft detents. Children live in .body (origin = top/left of content)
 class Scroll extends Node{ constructor(o){ super(o); this.touch=true; this.axis=this.axis||'y'; this.off=0; this.v=0; this.body=this.add(new Node({})); this.len=this.len||0; this.scroller=true; }
@@ -73,13 +84,14 @@ const E3={ glide:t=>1-Math.pow(1-t,4), settle:t=>{ const c=1.15; return 1+(c+1)*
 function wave(nodes,o={}){ const dy=o.dy??26, st=o.step??.028; nodes.forEach((n,i)=>{ if(n._hy!==undefined){ kill(n); n.y=n._hy; } n._hy=n.y; n.a=.3; n.y=n._hy+dy; const s=n._hs=n._hs||n.sx; n.s=s*.92; tween(n,{a:1},.16,'quadOut',Math.min(i,o.cap||14)*st+(o.delay||0)); tween(n,{y:n._hy,sx:s,sy:s},.38,E3.settle,Math.min(i,o.cap||14)*st+(o.delay||0)); }); if(!o.silent) sfx('list.wave',{n:nodes.length}); }
 // side panel: slides with the finger-friendly settle curve, contents wave in. p.show() / p.hide()
 class Panel extends Node{ constructor(o){ super(o); this.touch=true; this.side=this.side||'right'; this.xOpen=this.x; this.xShut=this.side==='right'?W+this.w/2+80:-this.w/2-80; this.x=this.xShut; this.vis=false; }
-  show(o={}){ kill(this); this.vis=true; if(!o.silent) sfx('panel.open'); this.open=true; return tween(this,{x:this.xOpen},.42,E3.settle); }
-  async hide(o={}){ kill(this); this.open=false; if(!o.silent) sfx('panel.close'); await tween(this,{x:this.xShut},.26,'cubicIn'); if(!this.open) this.vis=false; } }
+  show(o={}){ kill(this); this.vis=true; if(!o.silent) sfx('panel.open'); this.open=true; return tween(this,{x:this.xOpen},.48,'backOut'); }
+  draw(c){ const o=this.side==='right'?this.xOpen-this.x:0; if(o<=0) return super.draw(c); const x=this.x; c.save(); edgeStretch(c,o,W-this.xOpen+this.w/2); this.x=this.xOpen; super.draw(c); this.x=x; c.restore(); }
+  async hide(o={}){ kill(this); this.open=false; if(!o.silent) sfx('panel.close'); await tween(this,{x:this.xShut},.34,'backIn'); if(!this.open) this.vis=false; } }
 // popup: dim + pop. new Popup({w,h}) ; build into .box ; scene.popup(p) ; p.close()
 class Popup extends Node{ constructor(o){ super(o); this.dim=this.dim??.55; this.k=0; this.box=this.add(new Node({x:W/2,y:H/2,w:this.w,h:this.h,touch:true})); this.touch=true; this.w=W*3; this.h=H*3; }
   onPaint(c){ c.fillStyle='rgba(6,20,52,'+this.dim*this.k+')'; c.fillRect(-W,-H,W*3,H*3); }
-  show(){ sfx(this.sfxOpen||'popup.open'); this.box.sx=.72; this.box.sy=.6; this.box.a=0; tween(this,{k:1},.18); tween(this.box,{a:1},.1); return tween(this.box,{sx:1,sy:1},.42,E3.spring); }
-  async close(o={}){ if(this.dead) return; this.dead=true; this.noPick=true; if(!o.silent) sfx('popup.close'); kill(this.box); kill(this); tween(this,{k:0},.16); tween(this.box,{a:0},.12,'quadIn',.04); await tween(this.box,{sx:.8,sy:.72},.16,'quadIn'); this.del(); this.onClosed&&this.onClosed(); }
+  show(){ sfx(this.sfxOpen||'popup.open'); this.box.sx=this.box.sy=.2; this.box.a=0; tween(this,{k:1},.22); tween(this.box,{a:1},.08); popIn3(this.box.kids.filter(k=>k instanceof Btn),{delay:.13,step:.07}); return tween(this.box,{sx:1,sy:1},.5,'backOut'); }
+  async close(o={}){ if(this.dead) return; this.dead=true; this.noPick=true; if(!o.silent) sfx('popup.close'); kill(this.box); kill(this); tween(this,{k:0},.22,'quadIn'); tween(this.box,{a:0},.09,'quadIn',.15); await tween(this.box,{sx:.15,sy:.15},.24,'backIn'); this.del(); this.onClosed&&this.onClosed(); }
   up(fire){ if(fire&&this.tapOut!==false) this.close(); } }
 // ---------------------------------------------------------------- rewards
 class CoinHud extends Node{ constructor(o){ super(o); this.w=this.w||300; this.h=84; this.shown=S3.coins; this.icon=new Spring(1,520,14); this.num=new Spring(1,520,16); }
@@ -104,6 +116,7 @@ class Scene3 extends Scene{ constructor(){ super(); this.root=new Node({}); this
 async function go3(make,style='zoom',o={}){ if(G.busy) return; G.pendingTap=null; if(style==='duck'&&window.duckGo) return duckGo(make,o); return fadeTo(make,o.zoom||1.05); }
 // shown only when a menu needs more than 0.28 s to load (slow network)
 class LoadDots extends Node{ constructor(o){ super(o); this.noPick=true; this.t=0; } tick(dt){ super.tick(dt); this.t+=dt; } paint(c){ const a=Math.min(1,this.t*6); c.globalAlpha*=a; c.fillStyle='rgba(16,34,80,.72)'; roundRect(c,-130,-60,260,120,60); c.fill(); c.fillStyle='#fff'; for(let i=0;i<3;i++){ c.beginPath(); c.arc(-60+i*60,-Math.max(0,Math.sin(this.t*7-i*.8))*20+6,16,0,7); c.fill(); } } }
-V3.scenes={}; V3.open=async function(name,style='zoom',o={}){ const m=V3.scenes[name]; if(!m) return console.error('no scene',name); if(G.busy||V3.opening) return; const load=m.packs?V3.need(...m.packs):Promise.resolve(); if(style!=='duck'){ V3.opening=name; const sc=G.scene; let dots; const id=setTimeout(()=>{ if(sc&&sc.top) dots=sc.top.add(new LoadDots({x:W/2,y:H/2})); },280); try{ await load; }finally{ clearTimeout(id); V3.opening=null; dots&&dots.del(); } } return go3(()=>m(o),style,Object.assign({load},o)); };
-Object.assign(window,{Node,Img,Nine,Label,Rect,Spring,Btn,imgBtn,Scroll,Panel,Popup,CoinHud,giveCoins,wave,Scene3,go3,E3,FEEL});
+V3.scenes={}; V3.open=async function(name,style='zoom',o={}){ const m=V3.scenes[name]; if(!m) return console.error('no scene',name); if(G.busy||V3.opening) return; const load=Promise.all([m.packs?V3.need(...m.packs):0,new Promise(r=>setTimeout(r,130))]);   // the tapped button finishes its jump before the screen changes (as in v2)
+  if(style!=='duck'){ V3.opening=name; const sc=G.scene; let dots; const id=setTimeout(()=>{ if(sc&&sc.top) dots=sc.top.add(new LoadDots({x:W/2,y:H/2})); },280); try{ await load; }finally{ clearTimeout(id); V3.opening=null; dots&&dots.del(); } } return go3(()=>m(o),style,Object.assign({load},o)); };
+Object.assign(window,{popIn3,edgeStretch,v2release,Node,Img,Nine,Label,Rect,Spring,Btn,imgBtn,Scroll,Panel,Popup,CoinHud,giveCoins,wave,Scene3,go3,E3,FEEL});
 })();
