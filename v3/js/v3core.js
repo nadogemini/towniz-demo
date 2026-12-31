@@ -68,6 +68,16 @@ function v2unpress(b){ const p=PZ(b); b.pzn=(b.pzn||0)+1; kill(p); tween(p,{x:1,
 async function v2release(b,k=1){ const p=PZ(b), a=bamp(b)*k, n=b.pzn=(b.pzn||0)+1; kill(p); await tween(p,{x:1+.3*a,y:1+.36*a},.11,'quadOut'); if(b.pzn!==n) return; await tween(p,{x:1-.07*a,y:1-.1*a},.09,'quadIn'); if(b.pzn===n) tween(p,{x:1,y:1},.6,'elasticSoft'); }
 // v2 pop-in: from 20 % to full with overshoot, one after the other. Used for HUD buttons, phone tiles, popup buttons.
 function popIn3(nodes,o={}){ nodes.forEach((n,i)=>{ if(!n) return; kill(n); const x=n._px=n._px??(n.sx||1), y=n._py=n._py??(n.sy||1), t=(o.delay||0)+i*(o.step??.055); n.vis=true; n.a=0; n.sx=x*.2; n.sy=y*.2; tween(n,{a:1},.07,'linear',t); tween(n,{sx:x,sy:y},o.t||.48,'backOut',t); }); }
+// ---- v2 "call to play": when the screen is quiet, the visible cards give a small double bounce. Never while a finger is down, a list moves or a window is open.
+async function pulse3(b,k=1,beats=[.085,-.035,.055,-.015,0],dur=.16){ const p=PZ(b); if(b.held||TW.some(t=>t.o===p)) return; const a=(clamp(1-(Math.max(b.w||180,b.h||180)-180)/900,.35,1)*.75+.15)*k, n=b.pzn=(b.pzn||0)+1; for(const q of beats){ if(b.pzn!==n) return; await tween(p,{x:1+q*a,y:1+q*a},dur,'sineInOut'); } }
+const onScreen=n=>{ const [x,y]=n.world(), w=n.w/2, h=n.h/2; return x-w>=-14&&x+w<=W+14&&y-h>=-14&&y+h<=H+24; };
+// mode 'row': one after another, 0.15 s apart (as the v2 index) · mode 'random': 2-3 random ones, slightly out of step (as the v2 map houses)
+class Attract{ constructor(o){ Object.assign(this,{mode:'random',first:1.2,gap:[2.8,3.3],k:1},o); this.wait=this.first; this.last=[]; }
+  tick(dt,busy){ if(busy||ptrDown||TR.active||G.busy){ this.wait=this.first; return; } this.wait-=dt; if(this.wait>0) return; let L=this.list().filter(n=>n&&n.vis!==false&&!n.held); let d=0;
+    if(this.mode==='random'){ const n=Math.random()<.2?1:Math.random()<.6?2:3; let q=L.filter(x=>!this.last.includes(x)); if(q.length<n) q=L; L=q.sort(()=>Math.random()-.5).slice(0,n); this.last=L; }
+    L.forEach((n,i)=>{ if(i) d+=this.mode==='random'?rnd(.09,.3):.15; const k=this.k*(this.mode==='random'?rnd(.85,1.25):1); setTimeout(()=>{ if(ptrDown||TR.active||G.scene!==this.scene||n.held) return; sfx('list.tick',{i:i%8}); pulse3(n,k); },d*1000); }); this.wait=d+rnd(...this.gap); } }
+// v2 row entrance: the row slides in, its cards pop from 60 % one by one
+function revealCards(nodes,o={}){ nodes.forEach((n,i)=>{ kill(n); if(n._hy!==undefined) n.y=n._hy; const s=n._hs=n._hs||1, t=(o.delay||0)+.08+i*(o.step??.07); n.a=0; n.sx=n.sy=s*.6; tween(n,{a:1,sx:s,sy:s},.45,'backOut',t); if(!o.silent&&i<8) setTimeout(()=>sfx('list.tick',{i}),t*1000); }); }
 // a side panel that overshoots stretches from the screen edge, so no gap opens behind it
 function edgeStretch(c,over,w){ if(over>0){ c.translate(W,0); c.scale((w+over)/w,1); c.translate(-W,0); } }
 const imgBtn=(key,o)=>new Btn(Object.assign({face:new Img(key,{w:o&&o.iw,h:o&&o.ih})},o));
@@ -118,5 +128,5 @@ async function go3(make,style='zoom',o={}){ if(G.busy) return; G.pendingTap=null
 class LoadDots extends Node{ constructor(o){ super(o); this.noPick=true; this.t=0; } tick(dt){ super.tick(dt); this.t+=dt; } paint(c){ const a=Math.min(1,this.t*6); c.globalAlpha*=a; c.fillStyle='rgba(16,34,80,.72)'; roundRect(c,-130,-60,260,120,60); c.fill(); c.fillStyle='#fff'; for(let i=0;i<3;i++){ c.beginPath(); c.arc(-60+i*60,-Math.max(0,Math.sin(this.t*7-i*.8))*20+6,16,0,7); c.fill(); } } }
 V3.scenes={}; V3.open=async function(name,style='zoom',o={}){ const m=V3.scenes[name]; if(!m) return console.error('no scene',name); if(G.busy||V3.opening) return; const load=Promise.all([m.packs?V3.need(...m.packs):0,new Promise(r=>setTimeout(r,130))]);   // the tapped button finishes its jump before the screen changes (as in v2)
   if(style!=='duck'){ V3.opening=name; const sc=G.scene; let dots; const id=setTimeout(()=>{ if(sc&&sc.top) dots=sc.top.add(new LoadDots({x:W/2,y:H/2})); },280); try{ await load; }finally{ clearTimeout(id); V3.opening=null; dots&&dots.del(); } } return go3(()=>m(o),style,Object.assign({load},o)); };
-Object.assign(window,{popIn3,edgeStretch,v2release,Node,Img,Nine,Label,Rect,Spring,Btn,imgBtn,Scroll,Panel,Popup,CoinHud,giveCoins,wave,Scene3,go3,E3,FEEL});
+Object.assign(window,{pulse3,Attract,onScreen,revealCards,popIn3,edgeStretch,v2release,Node,Img,Nine,Label,Rect,Spring,Btn,imgBtn,Scroll,Panel,Popup,CoinHud,giveCoins,wave,Scene3,go3,E3,FEEL});
 })();

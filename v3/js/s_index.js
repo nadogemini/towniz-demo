@@ -55,7 +55,7 @@ const A_=(key,o={})=>{ const a=ASSETS[key]; return new (o.big?TiltCard:Btn)(Obje
 // ================================================================ horizontal row: own inertia, culled, wave on first sight
 class Row extends Scroll{ constructor(o){ super(Object.assign({axis:'x',w:W,x:W/2},o)); this.y0=this.band[0]; this.h=this.band[1]-this.band[0]; this.y=(this.band[0]+this.band[1])/2; this.clip=null; this.slide=0; this.items=[]; this.seen=false; }
   put(n){ const [x,y,w,h]=n.at; n.x=x+w/2; n.y=y-this.y0+h/2; n.a=0; this.items.push(n); this.body.add(n); this.len=Math.max(this.len,x+w+70); return n; }
-  reveal(del=0){ this.seen=true; wave(this.items,{dy:44,step:.05,delay:del,silent:del>0&&!this.loud}); this.slide=150; tween(this,{slide:0},.6,E3.glide,del); this.items.forEach((n,i)=>{ if(n.load){ if(V3.img[n.pic]) n.ph=0; else tween(n,{ph:0},.3,'sineInOut',del+.1); } if(n.bdg){ n.bdg.s=.01; tween(n.bdg,{sx:1,sy:1},.5,E3.spring,del+.34+i*.06); } }); }
+  reveal(del=0){ this.seen=true; revealCards(this.items,{delay:del,silent:del>0&&!this.loud}); this.slide=380; tween(this,{slide:0},.7,'backOut',del); this.items.forEach((n,i)=>{ if(n.load){ if(V3.img[n.pic]) n.ph=0; else tween(n,{ph:0},.3,'sineInOut',del+.1); } if(n.bdg){ n.bdg.s=.01; tween(n.bdg,{sx:1,sy:1},.5,E3.spring,del+.34+i*.06); } }); }
   next(){ const m=this.max; if(m<40){ this.slide=-46; kill(this); tween(this,{slide:0},.6,E3.spring); return; } const to=this.off>m-60?0:Math.min(m,this.off+1130); this.v=0; kill(this); this.slide=0; tween(this,{off:to},.55,E3.glide); }
   grab(){ kill(this); this.slide=0; super.grab(); }
   tick(dt){ super.tick(dt); this.body.x+=this.slide; }
@@ -109,7 +109,7 @@ class IndexScene3 extends Scene3{ constructor(opts={}){ super(); this.opts=opts;
     this.rows=[ row([880,1400],DATA.top10.map(card)), row([1500,2140],DATA.feat.map(card)), row([2262,2750],DATA.newest.map(card)) ];
     const strip=row([2870,3600],[]); { const a=ASSETS.chr_0; const s=new Img('chr_0',{w:a.w,h:a.h,at:[a.x,a.y,a.w,a.h]}); strip.put(s); [[26,879],[905,877]].forEach(([x,w],i)=>{ const n=new TiltCard({w,h:628,at:[a.x+x,a.y+12,w,628],face:new Img('ix_chr'+i,{w,h:628}),onTap:nope('Demo - nothing to buy here')}); strip.put(n); }); strip.len=W; }
     this.rows.push(strip, row([3716,4200],DATA.popular.map(card)), row([4340,5150],['pack_0','pack_1'].map(k=>A_(k,{big:1,onTap:nope('Demo - nothing to buy here')}))), row([5214,5660],DATA.mine.map(card)) );
-    this.rows.forEach((r,i)=>{ const b=add(A_('more_'+i,{feel:'icon',onTap:b=>{ kill(b.face); b.face.x=22; tween(b.face,{x:0},.5,E3.spring); r.next(); }})); b.hitPad=18; });
+    this.rows.forEach((r,i)=>{ const b=add(A_('more_'+i,{feel:'icon',onTap:async b=>{ r.next(); kill(b.face); for(let i=0;i<3;i++){ await tween(b.face,{x:14},.06); await tween(b.face,{x:0},.08); } }})); b.hitPad=18; });
     ['btn_discord','btn_creator'].forEach(k=>add(A_(k,{feel:'soft',onTap:nope('Not in this demo')})));
     const lb=p.body.add(new Node({noPick:true})); lb.onPaint=c=>{ if(Math.abs(this.page.off-2300)>1250) return; c.save(); roundRect(c,98,2835,543,87,20); c.clip(); c.drawImage(G.imgs.idx_static,90,2830,560,96,90,2830,560,96); c.restore(); };
     // --- search
@@ -119,7 +119,9 @@ class IndexScene3 extends Scene3{ constructor(opts={}){ super(); this.opts=opts;
   }
   enter(){ Sound.music('index'); Sound.amb(null); this.look(true); popIn3([this.back_],{delay:.12}); }
   look(first){ let k=0; for(const r of this.rows){ if(r.seen) continue; const a=r.band[0]-this.page.off, b=r.band[1]-this.page.off; if(a<H-90&&b>0){ r.loud=k===0; r.reveal(first?.12+k*.12:k*.08); k++; } } }
-  tick(){ this.look(); }
+  // cards of the row nearest to the middle, only when the whole row is in view (v2)
+  centerCards(){ const s=this.page.off; let best=null, bd=1e9; for(const r of this.rows){ const y0=r.band[0]-s, y1=r.band[1]-s; if(!r.seen||y0<50||y1>H+10) continue; const d=Math.abs((y0+y1)/2-H/2); if(d<bd){ bd=d; best=r; } } return best?best.items.filter(n=>n instanceof TiltCard&&onScreen(n)):[]; }
+  tick(dt){ this.look(); const p=this.page, mv=Math.abs(p.v)>8||p.off<0||p.off>p.max||this.rows.some(r=>Math.abs(r.v)>8); this.att=this.att||new Attract({scene:this,mode:'row',list:()=>this.centerCards()}); this.att.tick(dt,mv||!!this.info||this.pops.kids.length>0); const st=Math.floor(p.off/260); if(st!==this._st){ if(this._st!==undefined&&(ptrDown||Math.abs(p.v)>200)) sfx('ui.scroll',{soft:true}); this._st=st; } }
   openInfo(card){ if(this.info&&!this.info.closing) return; const h=this.info=new HouseInfo(this,card); this.pops.add(h); h.show(); }
   // --- search: magnifier looks around, words roll, suggestions flip
   setChips(ws){ const wd=ws.map(w=>textW(w,{font:'body',size:32})+58), tot=wd.reduce((a,b)=>a+b,0)+16*(ws.length-1); let x=1080-tot/2; this.chips.forEach((c,i)=>{ c.word=ws[i]; c.w=wd[i]; c.x=x+wd[i]/2; x+=wd[i]+16; }); }

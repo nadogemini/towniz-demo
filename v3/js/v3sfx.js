@@ -67,6 +67,7 @@ F('ui.tile',['ui_tile'],'ui',(q,b)=>{ const n=step('tile'), k=PB[n%PB.length]; r
 P('ui.toggle.on','ui_toggle_on','ui',{j:.1,tonal:1}); P('ui.toggle.off','ui_toggle_off','ui',{j:.1,tonal:1}); P('ui.blocked','ui_blocked','ui',{j:.3,gap:.12}); P('ui.scroll','ui_scroll','list',{j:.6,gap:.045,wet:0});
 big('panel.open','panel_open','open',{choke:'open',tonal:1}); big('panel.close','panel_close','open',{choke:'open',tonal:1}); big('popup.open','popup_open','open',{choke:'pop',tonal:1}); big('popup.close','popup_close','open',{choke:'pop',tonal:1});
 { const f=(g,n)=>{ const base=T[n]; T[n]=Object.assign((q,b)=>base(q,q.small?{...b,g:b.g*.6,st:b.st+2}:b),base); }; f(0,'panel.open'); f(0,'panel.close'); }
+F('list.tick',['ui_tile'],'list',(q,b)=>voice('ui_tile',{...b,st:b.st+3+Math.min(q.i||0,10)*.5,j:.05,tonal:1,g:b.g*.34,fam:'list',wet:0}),.02);   // v2 'tick': staggered reveals climb gently
 F('list.wave',['list_wave'],'list',(q,b)=>{ const n=clamp((q.n||10)/12,.45,1.15); return voice('list_wave',{...b,fam:'list',choke:'wave',j:.9,wet:0,g:b.g*busy('wave',1.1)*(.7+.3*n),st:b.st+(1-n)*2}); },.09);
 F('list.fling',['list_fling'],'list',(q,b)=>voice('list_fling',{...b,fam:'list',choke:'fling',j:.9,wet:0,g:b.g*busy('fling',.9,.8)*(.35+.65*clamp(q.v??.6,0,1)),st:b.st+(clamp(q.v??.6,0,1)-.5)*3}),.12);
 F('swipe',['swipe'],'list',(q,b)=>voice('swipe',{...b,fam:'list',j:.8}),.08);

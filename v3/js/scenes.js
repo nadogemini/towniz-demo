@@ -32,7 +32,7 @@ class TitleScene extends Scene{
     else { for(const b of this.btns) b.alpha=0; await wait(1500); }
     goTo(()=>new MapScene()); }
   update(dt){ this.sp.update(dt);
-    if(G.juice && this.btnsShown && !this.leaving){ const b=this.bPlay; if(!this._inv&&G.t-(G.lastInput||0)>6&&!TW.some(t=>t.o===b)){ this._inv=true; tween(b,{sx:1.1,sy:.92},.1,'quadOut').then(()=>tween(b,{sx:1,sy:1},.55,'backOut')); }   /* one invitation, no endless pulse */
+    if(G.juice && this.btnsShown && !this.leaving){ const b=this.bPlay; if(!TW.some(t=>t.o===b)){ const k=1+0.045*Math.sin(G.t*3.4); b.sx=b.sy=k; }
  } }
   draw(c){ this.sky.draw(c); this.sp.draw(c); for(const b of this.btns) b.draw(c); }
   idleButtons(){ return this.btnsShown&&!this.leaving?this.btns.filter(b=>b!==this.bPlay):[]; }

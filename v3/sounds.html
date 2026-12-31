@@ -9,7 +9,7 @@ button{font:600 14px system-ui,sans-serif;min-width:78px;min-height:44px;padding
 label{display:inline-flex;gap:10px;align-items:center;color:var(--mut);font-size:15px}input{accent-color:var(--new);width:180px;height:32px}
 @media(max-width:640px){.r{grid-template-columns:1fr auto}.r>span{grid-column:1;grid-row:2}.r>.b{grid-row:1/3;grid-column:2}.w{grid-template-columns:1fr}.w>.b{grid-row:auto;grid-column:1}}
 </style></head><body><main><h1>Towniz SFX v3: which sound goes where</h1><p>Press Play several times: frequent sounds have three to six recordings and never use the same one twice in a row. The name in grey is the event name used in the demo and in the WAV files.</p><p>Every area has its own material: menus are wood and felt, the map is toy blocks and earth, coins are glassy metal, the character creator is fabric and soft bells, the builder uses the real materials.</p><p><a href="index.html">Open the playable demo</a></p><p><label>Volume <input id="v" type="range" min="0" max="100" value="100"></label></p><div id="l"></div></main>
-<script src="js/v3sfxdata.js?v=302"></script><script src="js/v3sfx.js?v=302"></script><script>
+<script src="js/v3sfxdata.js?v=303"></script><script src="js/v3sfx.js?v=303"></script><script>
 const seq=(n,t,f)=>{ for(let i=0;i<n;i++) setTimeout(()=>f(i),i*t); }, S=(n,o)=>V3SFX.play(n,o), MT='wood metal glass ceramic plastic soft paper fruit food bag'.split(' ');
 // [title, when, event name, opts | function, now in the game, proposed]   ·   many buttons: [title, when, event, [[label,opts],...]]
 const D=[["Buttons and navigation","Rounded wood and felt with a short airy tail. Soft things sound soft, important things get two notes.",[
